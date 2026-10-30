@@ -1,0 +1,15 @@
+.DS_Store
+.venv/
+.venv-vibesafe/
+__pycache__/
+*.pyc
+.llm_cache/
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+*.parquet
+_extract_cache.yml.gz
+_chunk_cache.yml.gz
+_grounds_cache.yml.gz

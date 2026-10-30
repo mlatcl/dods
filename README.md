@@ -1,0 +1,75 @@
+# DODS — Data Oriented Data Science
+
+Generative AI technologies are having a significant affect on software development, disrupting our processes. But one area that is perhaps less talked about is its affect on data science. This is perhaps because the right way to do a data anlysis wasn't a settled area. 
+
+With generative AI we can interact with a data analysis pipeline, rapidly introducing new validations and new explorations. But this can make the flow of the analysis difficult to decode. This is where DODS comes in. The approach is to build stages that operate at a higher conceptual level than a typical jupyter notebook cell might operate, but contain an individual task that can be understood and verified by a human analyst.
+
+This initial approach is based on the  [referia](https://github.com/lawrennd/referia) system, initially built for human review of e.g. papers, cvs etc. This repository documents the philosophy of deployment for DODS. Particular studies on given corpora with given questions live in sibling `dods-*`
+repos.
+
+The approach is inspired by the groups work on data oriented architectures (which is how we end up with this slightly tautological name ... data oriented data science).
+
+**Data-oriented architecture (DOA)** is how systems hold and move data.
+**Data-oriented data science (DODS)** is the science we do on data that
+already has that shape.
+
+## What a study is
+
+A DODS study is a directory of chained `_referia.yml` configurations that each carry out given data science tasks and feed each other. If followed in order the data science pipeline is reconstructed. Typically each stage saves to a store 
+that hte next stage reads.
+
+The domain researcher should be able to open a stage, read the experiment
+in the paper’s words, change knobs for that stage’s "parameters", and
+re-run. The pipeline then allows for rapid reconstruction of the experiment.
+
+What sits where?
+
+| Layer | Question | Where |
+|-------|----------|--------|
+| Approach | How do we analyse data that is already oriented? | this repo |
+| Tool | How are stages, stores, and compute wired? | `lawrennd/referia` (and lynguine under it) |
+| Study | What does *this* corpus say? | `mlatcl/dods-<topic>` |
+
+## Naming
+
+```
+mlatcl/dods                  this repository
+mlatcl/dods-ai-dialogue      chatbot vs workshop (elicitation formats)
+mlatcl/dods-pub-dialogue     published UK public-dialogue reports (when moved)
+lawrennd/referia             the reviewing / pipeline tool
+```
+
+A new study is `dods-<topic>`, copied from the reusable pipeline, not from
+another study’s outputs.
+
+## How a pipeline is organised
+
+Access → Assess → Address stays the science split. Assess is work you can
+do without the question in mind. Address is the experiment.
+
+In referia that split is a chain of configs, not three Python modules. For example
+
+1. Catalog files and segment them into units (`01_chunk`).
+2. Extract short phrases, embed, pack a corpus row (`02_embed`).
+3. Build a shared topic space (`03_vq`, `04_grain`).
+4. Answer the comparison (`05_distance` and any later address stages).
+
+Every intermediate is a named store the config already declares: input,
+cache, constants, parameters, or output. Sidecar checkpoint directories
+and “if the notebook was already run, skip” are not how state is kept.
+
+In given referia configurations, writable knobs live beside the stage, in `parameters.yml`. Frozen corpus
+facts live in `info/constants.yml`. The key idea is each stage can operate independently, save in one stage does not rewrite
+another.
+
+Importantly, personal information stays out of the repo. It documents the analysis only. But information that the analyst used to process, for example LLM prompts, parameters, and aggregate tables can go in.
+
+## Starting a study
+
+TODO: Eventually we will provide either dods-template or a template here to start the study or a vibesafe like install (see `lawrennd/vibesafe`)
+## Related
+
+- referia [REQ-0010](https://github.com/lawrennd/referia/blob/main/requirements/req0010_dialogue-pipeline-in-referia.md): analysis runs from chained referia configs with named stores
+- Fynesse: Access → Assess → Address (assess without the question)
+- DOA: data-oriented architecture — the systems counterpart, not this repo
+- [VibeSafe](https://github.com/lawrennd/vibesafe)
