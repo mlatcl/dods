@@ -35,6 +35,7 @@ What sits where?
 ```
 mlatcl/dods                  this repository
 mlatcl/dods-ai-dialogue      chatbot vs workshop (elicitation formats)
+lawrennd/dods-research-mail  research-opportunity email classifiers
 mlatcl/dods-pub-dialogue     published UK public-dialogue reports (when moved)
 lawrennd/referia             the reviewing / pipeline tool
 ```
@@ -64,9 +65,48 @@ another.
 
 Importantly, personal information stays out of the repo. It documents the analysis only. But information that the analyst used to process, for example LLM prompts, parameters, and aggregate tables can go in.
 
+## Data-flow rules
+
+A study is a data-flow architecture, and the configs are the only record
+of how data moves. The rules below are stated in full, with examples and
+counter-examples, in [`tenets/dods/`](tenets/dods/). Copy that directory
+into a study's `tenets/` so that VibeSafe exposes the rules to coding
+agents working on the study.
+
+1. **A stage never reads and writes the same file.** Static inputs (source
+   URLs, filenames, kinds) live in one store; everything the stage computes
+   or a reviewer edits (fetch status, hashes, corrected metadata) lives in
+   that stage's own output store. If a stage seems to need to update its
+   input, split the file. See
+   [stores-are-read-or-written](tenets/dods/stores-are-read-or-written.md).
+2. **Each writable store has one owning stage.** `output`, `series`,
+   `writedata`, `writeseries` and `cache` are all written by `save_flows`.
+   Never declare an upstream file under any of them to read it; use
+   `inherit:` or a read-only sidecar key (`chunks:`, `roster:`, …).
+3. **Same grain, inherit. New grain, new input.** A stage at the same index
+   as its predecessor uses `inherit:`, so the parent's output becomes its
+   input and the parent's parameters become its constants. A stage that
+   changes grain declares `input:` on the exploded or packed store with
+   `mapping: {}`, and lists carried columns in `explode.inherit`. No
+   hand-assembled `data:` blocks. See
+   [inherit-along-the-grain](tenets/dods/inherit-along-the-grain.md).
+4. **Parameters are disjoint** from `constants.yml` and from every ancestor's
+   parameters, because inherited parameters become constants.
+5. **Compute receives data, not paths.** Compute functions take values
+   through `row_args` and `column_args` and return values; they do not open
+   or write files. No bridge scripts that build stores outside the chain.
+   See [configs-carry-the-flow](tenets/dods/configs-carry-the-flow.md).
+
+[`templates/tests/test_dataflow_architecture.py`](templates/tests/test_dataflow_architecture.py)
+checks rules 1–5 statically for every `NN_*.md` stage. Copy it into the
+study's `tests/` and keep it passing. Each study should also add an
+end-to-end test that runs every stage through `save_flows` from clean
+inputs and asserts that upstream stores are byte-identical afterwards; that
+test depends on the corpus, so it lives in the study.
+
 ## Starting a study
 
-TODO: Eventually we will provide either dods-template or a template here to start the study or a vibesafe like install (see `lawrennd/vibesafe`)
+TODO: Eventually we will provide either dods-template or a template here to start the study or a vibesafe like install (see `lawrennd/vibesafe`). Until then, copy `tenets/dods/` and `templates/tests/test_dataflow_architecture.py` into the new study.
 ## Related
 
 - referia [REQ-0010](https://github.com/lawrennd/referia/blob/main/requirements/req0010_dialogue-pipeline-in-referia.md): analysis runs from chained referia configs with named stores
