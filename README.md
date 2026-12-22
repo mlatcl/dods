@@ -51,8 +51,10 @@ do without the question in mind. Address is the experiment.
 In referia that split is a chain of configs, not three Python modules. For example
 
 1. Catalog files and segment them into units (`01_chunk`).
-2. Extract short phrases, embed, pack a corpus row (`02_embed`).
-3. Build a shared topic space (`03_vq`, `04_grain`).
+2. Extract short phrases and embed them, exploding to one row per phrase
+   (`02_extract`, `02_embed`).
+3. Reduce the phrase table to a single corpus-level codebook row and build
+   a shared topic space (`03_cluster`, `04_grain`).
 4. Answer the comparison (`05_distance` and any later address stages).
 
 Every intermediate is a named store the config already declares: input,
@@ -83,12 +85,17 @@ agents working on the study.
    `writedata`, `writeseries` and `cache` are all written by `save_flows`.
    Never declare an upstream file under any of them to read it; use
    `inherit:` or a read-only sidecar key (`chunks:`, `roster:`, …).
-3. **Same grain, inherit. New grain, new input.** A stage at the same index
-   as its predecessor uses `inherit:`, so the parent's output becomes its
-   input and the parent's parameters become its constants. A stage that
-   changes grain declares `input:` on the exploded or packed store with
-   `mapping: {}`, and lists carried columns in `explode.inherit`. No
-   hand-assembled `data:` blocks. See
+3. **Every stage inherits; a grain change names its key.** Every stage
+   after the root uses `inherit:`, so the parent's output becomes its input
+   and the parent's parameters become its constants. When the parent's
+   output sits at a new grain (exploded to finer rows, or reduced to one
+   row with `output.select`), the child sets `inherit.along` to say how
+   the key changes: `output` to follow the parent's output grain,
+   `{key: <fk>}` to follow it and look coarser columns up by foreign key,
+   or `input` to stay on the parent's input grain and read a singleton
+   output as constants. Carried columns are listed in `explode.inherit`.
+   Corpus-level artefacts come from `column_args` writing to an output with
+   `select:`, not from `pack:`. No hand-assembled `data:` blocks. See
    [inherit-along-the-grain](tenets/dods/inherit-along-the-grain.md).
 4. **Parameters are disjoint** from `constants.yml` and from every ancestor's
    parameters, because inherited parameters become constants.

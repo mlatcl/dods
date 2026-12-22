@@ -33,7 +33,8 @@ Each writable store has exactly one owning stage. A downstream stage that needs 
 - A fetch stage whose `input` and `output` both point at `documents.yml`, so URLs and fetch status are mixed in one file that is loaded and rewritten on every save.
 - Declaring `series: chunks.yml` in a downstream stage to "read" the chunk table, so that `save_flows` writes chunks back from the downstream view.
 - An output store that duplicates every input column, so that a later edit to the input is shadowed by a stale copy in the output.
-- Two stages that both write `records.parquet`, so the final content depends on which stage was saved last.
+- Two stages that both write `codebook.parquet`, so the final content depends on which stage was saved last.
+- A stage whose `cache` and `output` name the same file, so `save_cache_flows` and `save_flows` overwrite each other's columns.
 
 **Conflicts**:
 - **Convenience of one file**: A single YAML file that holds both URLs and fetch results is easier to eyeball. Resolution: the reviewer sees both anyway, because inheritance and joins on the shared index present them side by side; the split costs one extra file and removes a whole class of save-time corruption.
