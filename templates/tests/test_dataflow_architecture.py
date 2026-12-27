@@ -4,7 +4,8 @@ Copy into a study's ``tests/`` directory. Stages are discovered as
 ``NN_*.md`` files with YAML frontmatter at the repository root. Edit
 ``READ_ONLY_KEYS`` and ``FORBIDDEN_PATH_ARGS`` to match the study.
 
-See ``tenets/dods/`` in mlatcl/dods for the rules these tests enforce.
+See ``tenets/dods/`` in mlatcl/dods for the rules these tests enforce,
+including that the populate row is the unit of work.
 """
 
 from __future__ import annotations
@@ -68,6 +69,14 @@ def _keys_of(path: str) -> set[str]:
     if isinstance(rows, list):
         rows = rows[0] if rows else {}
     return set(rows or {}) - {"index"}
+
+
+def _populate_buttons(frontmatter: dict[str, Any]) -> list[dict[str, Any]]:
+    found: list[dict[str, Any]] = []
+    for entry in frontmatter.get("review") or []:
+        if isinstance(entry, dict) and entry.get("type") == "PopulateButton":
+            found.append(entry)
+    return found
 
 
 def _walk_compute_specs(node: Any) -> list[dict[str, Any]]:
@@ -171,6 +180,39 @@ def test_compute_receives_data_not_file_paths(stage):
     for spec in _walk_compute_specs(fm):
         bad = set(spec.get("args") or {}) & FORBIDDEN_PATH_ARGS
         assert not bad, f"{stage} passes file path args {bad} to {spec.get('function')}"
+
+
+@pytest.mark.parametrize("stage", STAGES)
+def test_populate_grain_matches_the_unit_of_work(stage):
+    # grain: corpus visits one row, so batch keys cannot iterate units.
+    # all: true is the per-unit populate path and must name batch and concurrency.
+    fm = _frontmatter(stage)
+    for entry in _populate_buttons(fm):
+        args = entry.get("args") or {}
+        field = entry.get("field")
+        grain = args.get("grain")
+        if grain == "corpus":
+            assert args.get("all") is not True, (
+                f"{stage} {field} sets grain: corpus and all: true; "
+                "corpus grain visits one row, so batch keys cannot iterate units"
+            )
+            assert "batch" not in args, (
+                f"{stage} {field} sets grain: corpus and batch; "
+                "corpus grain is a singleton reduction, not a populate batch"
+            )
+            assert "concurrency" not in args, (
+                f"{stage} {field} sets grain: corpus and concurrency; "
+                "corpus grain visits one row"
+            )
+        if args.get("all") is True:
+            assert grain != "corpus", (
+                f"{stage} {field} sets all: true and grain: corpus; "
+                "per-unit populate cannot run at corpus grain"
+            )
+            assert args.get("batch"), f"{stage} {field} sets all: true without batch"
+            assert args.get("concurrency"), (
+                f"{stage} {field} sets all: true without concurrency"
+            )
 
 
 def test_parameters_are_disjoint_from_constants_and_inherited_parameters():

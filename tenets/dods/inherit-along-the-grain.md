@@ -3,9 +3,10 @@ id: "inherit-along-the-grain"
 title: "Every stage inherits; a grain change names its key"
 status: "Active"
 created: "2026-12-22"
-last_reviewed: "2026-12-22"
+last_reviewed: "2026-12-27"
 review_frequency: "Annual"
-conflicts_with: []
+conflicts_with:
+    - populate-unit-is-the-call
 tags:
 - tenet
 - data-flow
@@ -39,3 +40,4 @@ When the parent's output changes grain — report to chunk, chunk to phrase, phr
 
 **Conflicts**:
 - **Explicit over implicit**: Inheritance hides the full store list from a reader of a single stage. Resolution: the parent and its `along:` are named in the stage's frontmatter and the architecture test records the whole chain; a reader can follow it, and the explicit-but-repeated alternative drifts out of date.
+- **Populate unit is the call**: Inheriting a corpus parent along output makes the child's inherited input a singleton, which is the right chain link and the wrong populate grain for a later per-unit call. Resolution: keep the inherit, and when the child's science is one call per unit, ignore that corpus input and declare the unit store. See [populate-unit-is-the-call](populate-unit-is-the-call.md).
