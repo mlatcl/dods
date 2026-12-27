@@ -103,9 +103,17 @@ agents working on the study.
    through `row_args` and `column_args` and return values; they do not open
    or write files. No bridge scripts that build stores outside the chain.
    See [configs-carry-the-flow](tenets/dods/configs-carry-the-flow.md).
+6. **The populate row is the unit of work.** One call per unit runs at that
+   unit's grain, with PopulateButton `all`, `batch`, and `concurrency`, and
+   a cache keyed by the unit. `grain: corpus` is only for a reduction that
+   reads whole columns and writes a singleton; the runner then visits one
+   row, so batch keys cannot iterate units. Inheriting a corpus parent along
+   output keeps the run chain; a later per-unit stage ignores that singleton
+   input and declares the unit store. See
+   [populate-unit-is-the-call](tenets/dods/populate-unit-is-the-call.md).
 
 [`templates/tests/test_dataflow_architecture.py`](templates/tests/test_dataflow_architecture.py)
-checks rules 1–5 statically for every `NN_*.md` stage. Copy it into the
+checks rules 1–6 statically for every `NN_*.md` stage. Copy it into the
 study's `tests/` and keep it passing. Each study should also add an
 end-to-end test that runs every stage through `save_flows` from clean
 inputs and asserts that upstream stores are byte-identical afterwards; that
