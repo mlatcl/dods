@@ -244,6 +244,28 @@ def test_stage_with_a_button_declares_execute(stage):
     assert not unknown, f"{stage} execute: names no such PopulateButton: {sorted(unknown)}"
 
 
+@pytest.mark.parametrize("stage", STAGES)
+def test_refresh_marks_reach_every_row(stage):
+    # referia runs a top-level compute: on every row only for an inline_list.
+    # In other layouts a run marks the first row and silently misses the rest.
+    fm = _frontmatter(stage)
+    # A corpus-grain button has one row, so the first row is all of it.
+    args = [entry.get("args") or {} for entry in _populate_buttons(fm)]
+    marks = {a.get("refresh_if") for a in args if a.get("grain") != "corpus"} - {None}
+    computed: set[str] = set()
+    for spec in _walk_compute_specs(fm.get("compute")):
+        field = spec.get("field")
+        computed |= set(field if isinstance(field, list) else [field])
+    if not marks & computed:
+        return
+    iface = Interface.from_file(user_file=f"{stage}.md", directory=str(ROOT))
+    layout = (iface.get("display") or {}).get("layout")
+    assert layout == "inline_list", (
+        f"{stage} computes {sorted(marks & computed)} to mark rows for refresh, "
+        f"but its layout is {layout!r}; only inline_list computes every row"
+    )
+
+
 def test_parameters_are_disjoint_from_constants_and_inherited_parameters():
     constant_keys: set[str] = set()
     for stage in STAGES:

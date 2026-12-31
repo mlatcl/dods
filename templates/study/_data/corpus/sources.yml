@@ -1,0 +1,11 @@
+# The corpus, edited by hand: one entry per document. 00_fetch only reads it.
+# These three are invented examples. Replace them with the study's documents.
+- Name: example_library
+  filename: example_library.txt
+  title: Notes on a library opening
+- Name: example_bus
+  filename: example_bus.txt
+  title: Notes on a bus route
+- Name: example_garden
+  filename: example_garden.txt
+  title: Notes on a shared garden

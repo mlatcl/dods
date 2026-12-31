@@ -1,0 +1,30 @@
+# Create a study from the template, install it and run its tests, so that the
+# starter keeps working with the current referia, lynguine and vongole.
+name: Starter study
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  starter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: ./new-study dods-example "Example study" --into "$RUNNER_TEMP"
+      - name: Install and test the new study
+        run: |
+          cd "$RUNNER_TEMP/dods-example"
+          ./install_and_run.sh --install-only
+          .venv/bin/python -m pip install pytest
+          .venv/bin/referia check --root .
+          .venv/bin/python -m pytest -q

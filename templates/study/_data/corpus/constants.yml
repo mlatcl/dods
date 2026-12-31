@@ -1,0 +1,3 @@
+# Fixed facts about the corpus. Stage settings live in each parameters.yml.
+- index: __STUDY__
+  files_directory: files
