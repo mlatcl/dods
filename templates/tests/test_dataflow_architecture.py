@@ -5,7 +5,8 @@ Copy into a study's ``tests/`` directory. Stages are discovered as
 ``READ_ONLY_KEYS`` and ``FORBIDDEN_PATH_ARGS`` to match the study.
 
 See ``tenets/dods/`` in mlatcl/dods for the rules these tests enforce,
-including that the populate row is the unit of work.
+including that the populate row is the unit of work. The rule that a stage
+declares ``execute:`` is in ``docs/running-a-study.md``.
 """
 
 from __future__ import annotations
@@ -72,10 +73,20 @@ def _keys_of(path: str) -> set[str]:
 
 
 def _populate_buttons(frontmatter: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every PopulateButton in ``review:``, including those inside a Section."""
     found: list[dict[str, Any]] = []
-    for entry in frontmatter.get("review") or []:
-        if isinstance(entry, dict) and entry.get("type") == "PopulateButton":
-            found.append(entry)
+
+    def walk(node: Any) -> None:
+        if isinstance(node, dict):
+            if node.get("type") == "PopulateButton":
+                found.append(node)
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item)
+
+    walk(frontmatter.get("review"))
     return found
 
 
@@ -213,6 +224,24 @@ def test_populate_grain_matches_the_unit_of_work(stage):
             assert args.get("concurrency"), (
                 f"{stage} {field} sets all: true without concurrency"
             )
+
+
+@pytest.mark.parametrize("stage", STAGES)
+def test_stage_with_a_button_declares_execute(stage):
+    # Without execute:, referia run opens and saves the stage, computes nothing
+    # and still succeeds. An empty list records that the stage is worked by hand.
+    fm = _frontmatter(stage)
+    buttons = {str(entry.get("field")) for entry in _populate_buttons(fm)}
+    if not buttons:
+        return
+    assert "execute" in fm, (
+        f"{stage} has PopulateButtons {sorted(buttons)} but no execute:; "
+        "list the buttons a run presses, or declare execute: [] if it is only worked by hand"
+    )
+    execute = fm["execute"]
+    assert isinstance(execute, list), f"{stage} execute: must be a list, got {execute!r}"
+    unknown = set(execute) - buttons
+    assert not unknown, f"{stage} execute: names no such PopulateButton: {sorted(unknown)}"
 
 
 def test_parameters_are_disjoint_from_constants_and_inherited_parameters():
