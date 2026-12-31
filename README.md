@@ -111,13 +111,34 @@ agents working on the study.
    output keeps the run chain; a later per-unit stage ignores that singleton
    input and declares the unit store. See
    [populate-unit-is-the-call](tenets/dods/populate-unit-is-the-call.md).
+7. **A stage says what a run does.** Every stage with a PopulateButton
+   declares `execute:`, naming the buttons `referia run` presses. A stage
+   worked only by hand declares `execute: []`. Without the key, a run opens
+   and saves the stage, computes nothing and still succeeds. See
+   [Running and checking a study](docs/running-a-study.md).
+8. **Filled is not current.** A stored result is current only while the
+   input, settings and code that made it are unchanged. Keep what each
+   result was made from, mark the rows that no longer match, and check that
+   none are left. See
+   [filled-is-not-current](tenets/dods/filled-is-not-current.md).
 
 [`templates/tests/test_dataflow_architecture.py`](templates/tests/test_dataflow_architecture.py)
-checks rules 1–6 statically for every `NN_*.md` stage. Copy it into the
+checks rules 1–7 statically for every `NN_*.md` stage. Copy it into the
 study's `tests/` and keep it passing. Each study should also add an
 end-to-end test that runs every stage through `save_flows` from clean
 inputs and asserts that upstream stores are byte-identical afterwards; that
 test depends on the corpus, so it lives in the study.
+
+Rule 8 depends on the stores, so each study covers it with `checks:` on its
+stages.
+
+## Running a study
+
+- [Running and checking a study](docs/running-a-study.md): `referia run`,
+  resuming, refreshing after a change, `checks:`, and finding out how a
+  result was made.
+- [Testing a finding across analysis choices](docs/multiverse.md): the
+  primary run, variants, and gathering them to see whether each finding holds.
 
 ## Starting a study
 
