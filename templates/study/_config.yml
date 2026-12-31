@@ -1,0 +1,40 @@
+# Site settings. Referia reads `ghub` and exposes its keys as constants on
+# every stage page. `referia.urls: permalink` addresses pages by permalink.
+title: "__TITLE__"
+description: >
+  A DODS study.
+url: https://mlatcl.github.io
+baseurl: /__STUDY__
+repository: mlatcl/__STUDY__
+github_username: mlatcl
+ghub:
+  edit: true
+  organization: mlatcl
+  repository: __STUDY__
+  branch: main
+referia:
+  urls: permalink
+
+markdown: kramdown
+encoding: utf-8
+future: true
+exclude:
+  - README.md
+  - lynguine.log
+  - referia-server.log
+  - vendor
+  - Gemfile
+  - Gemfile.lock
+  - .github
+  - .bundle
+  - .jekyll-cache
+  - _snapshots
+  - _runs
+  - _variants
+  - _compute
+  - _data
+  - files
+  - tenets
+  - tests
+  - pytest.ini
+  - install_and_run.sh

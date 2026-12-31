@@ -1,0 +1,38 @@
+# Environments, caches and logs
+.DS_Store
+.venv/
+.venv-vibesafe
+__pycache__/
+*.pyc
+.pytest_cache/
+.llm_cache/
+_site/
+.jekyll-cache/
+.jekyll-metadata
+lynguine.log
+referia-server.log
+_listing_scores.yml
+
+# Keys and private files
+.env
+.env.*
+_private/
+
+# The corpus stays local. Remove the example lines with the example files.
+files/*
+!files/README.md
+!files/example_*.txt
+
+# Stores built by the stages stay local. Add a line with ! for each store that
+# holds only aggregates and can be published.
+*.parquet
+_data/corpus/*
+!_data/corpus/constants.yml
+!_data/corpus/sources.yml
+_data/*/_*_cache.*
+
+# Run records, snapshots, locks and variants hold copies of the stores
+_runs/
+_snapshots/
+.referia-run/
+_variants/

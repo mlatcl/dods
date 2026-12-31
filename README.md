@@ -142,7 +142,16 @@ stages.
 
 ## Starting a study
 
-TODO: Eventually we will provide either dods-template or a template here to start the study or a vibesafe like install (see `lawrennd/vibesafe`). Until then, copy `tenets/dods/` and `templates/tests/test_dataflow_architecture.py` into the new study.
+```bash
+./new-study dods-topic "Title of the study"
+```
+
+This creates `dods-topic` beside this repository, with the current tenets and
+architecture test. The new study has four stages that run straight away, on three
+invented documents and with no API key: recording the corpus, splitting it into
+units, a call per unit, and a reduction to one row. Its README says what to
+replace. The source is in [`templates/study/`](templates/study/).
+
 ## Related
 
 - referia [REQ-0010](https://github.com/lawrennd/referia/blob/main/requirements/req0010_dialogue-pipeline-in-referia.md): analysis runs from chained referia configs with named stores

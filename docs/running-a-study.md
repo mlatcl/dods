@@ -75,6 +75,9 @@ referia run --root . --from 03_cluster --to 08_temporal --refresh
 
 The first of these relies on the per-unit stages marking the units that have
 changed; see [filled-is-not-current](../tenets/dods/filled-is-not-current.md).
+A stage that works out its marks in a top-level `compute:` needs
+`display: {layout: inline_list}`. In any other layout a run computes the mark for
+the first row only, and the rest keep their old results without a warning.
 
 ## Check the result of each stage
 

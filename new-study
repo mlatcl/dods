@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Create a DODS study from templates/study.
+
+    ./new-study dods-topic "Title of the study"
+
+The study is made beside this repository unless --into says otherwise. The
+tenets and the architecture test are copied from their one home in this
+repository, so a new study starts with the current versions.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import re
+import shutil
+import sys
+from pathlib import Path
+
+DODS = Path(__file__).resolve().parent
+TEMPLATE = DODS / "templates" / "study"
+
+
+def create(name: str, title: str, into: Path) -> Path:
+    if not re.fullmatch(r"dods-[a-z0-9]+(-[a-z0-9]+)*", name):
+        raise ValueError(f"{name!r} should be dods-<topic>, in lower case with hyphens")
+    if not title.strip() or re.search(r'["\\\n]', title):
+        raise ValueError("the title must not be empty, or contain quotes, backslashes or new lines")
+    study = into / name
+    if study.exists():
+        raise ValueError(f"{study} already exists")
+
+    ignore = shutil.ignore_patterns("__pycache__", ".DS_Store", ".pytest_cache", "lynguine.log")
+    shutil.copytree(TEMPLATE, study, ignore=ignore)
+    values = {
+        "__STUDY__": name,
+        "__TITLE__": title.strip(),
+        "__DATE__": datetime.date.today().isoformat(),
+    }
+    for path in study.rglob("*"):
+        if path.is_file():
+            old = path.read_text(encoding="utf-8")
+            new = old
+            for key, value in values.items():
+                new = new.replace(key, value)
+            if new != old:
+                path.write_text(new, encoding="utf-8")
+
+    shutil.copytree(DODS / "tenets" / "dods", study / "tenets" / "dods", ignore=ignore)
+    shutil.copy(DODS / "templates" / "tests" / "test_dataflow_architecture.py", study / "tests")
+    return study
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Create a DODS study from the template.")
+    parser.add_argument("name", help="dods-<topic>")
+    parser.add_argument("title", help="title shown on the study's pages")
+    parser.add_argument("--into", type=Path, default=DODS.parent, help="parent folder (default: beside dods)")
+    args = parser.parse_args()
+    try:
+        study = create(args.name, args.title, args.into.expanduser().resolve())
+    except (ValueError, OSError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(f"Created {study}")
+    print("Next: follow its README.md to install it and run the example.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
